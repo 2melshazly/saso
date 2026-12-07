@@ -8,7 +8,17 @@
   <meta name="theme-color" content="#8E3F4F">
   <meta property="og:title" content="Saso Store">
   <meta property="og:description" content="جرابات، هدايا، لبس وأدوات منزلية بالتوصيل لكل مناطق إسكندرية">
-  <meta property="og:image" content="images/og.png">
+  <link rel="canonical" href="https://saso-fashion.vercel.app/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ar_EG">
+  <meta property="og:site_name" content="Saso Store">
+  <meta property="og:url" content="https://saso-fashion.vercel.app/">
+  <meta property="og:image" content="https://saso-fashion.vercel.app/images/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://saso-fashion.vercel.app/images/og.png">
+  <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="images/favicon-32.png" sizes="32x32">
   <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
@@ -17,6 +27,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=El+Messiri:wght@500;600;700&family=Tajawal:wght@400;500;700&display=swap">
   <link rel="stylesheet" href="css/style.css">
   <style>.splash-bar{left:0;right:0;margin:0 auto;translate:none}</style>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Store", "name": "Saso Store", "url": "https://saso-fashion.vercel.app/", "image": "https://saso-fashion.vercel.app/images/og.png", "telephone": "+201289651443", "areaServed": "الإسكندرية، مصر", "sameAs": ["https://www.facebook.com/share/18xBFmEG2Q/", "https://www.instagram.com/sasostore99189"]}</script>
 </head>
 <body>
 <script>try{if(sessionStorage.getItem("saso-splash")||matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("no-splash")}catch(e){}</script>
@@ -40,6 +51,7 @@
         <a href="#categories">الأقسام</a>
         <a href="#offers">العروض</a>
         <a href="#products">كل المنتجات</a>
+        <a href="#faq">إزاي بتطلبي</a>
         <a href="#contact">تواصلي معانا</a>
       </nav>
       <button class="cart-btn" id="openCart" type="button" aria-label="السلة">
@@ -118,6 +130,19 @@
         <div class="chips" id="chips" role="group" aria-label="تصفية حسب القسم"></div>
         <p class="status" id="status" aria-live="polite">بيحمّل المنتجات…</p>
         <div class="grid" id="grid"></div>
+      </div>
+    </section>
+
+    <section class="section" id="faq">
+      <div class="container">
+        <h2 class="section-title">إزاي بتطلبي؟</h2>
+        <ol class="steps">
+          <li><b>اختاري</b><span>أضيفي اللي عاجبك للسلة واختاري المقاس أو الموديل.</span></li>
+          <li><b>أكدي الطلب</b><span>اكتبي بياناتك ومنطقتك، وهتشوفي الإجمالي والعربون.</span></li>
+          <li><b>حوّلي العربون</b><span>على فودافون كاش، وابعتي صورة التحويل واتساب.</span></li>
+          <li><b>استلمي</b><span id="leadStep">بنجهز طلبك ويوصلك لحد البيت والباقي عند الاستلام.</span></li>
+        </ol>
+        <div class="faq" id="faqList"></div>
       </div>
     </section>
 
