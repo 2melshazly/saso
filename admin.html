@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#8E3F4F">
+<title>إدارة Saso Store</title>
+<link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@600;700&family=Tajawal:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+<style>
+body{padding-bottom:90px}
+.wrap{max-width:760px;margin:0 auto;padding:16px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.top h1{font-size:22px}
+.top a{font-size:14px}
+.login{max-width:360px;margin:12vh auto;display:grid;gap:12px;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:22px}
+input,select,textarea{font:inherit;width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+textarea{resize:vertical}
+label{display:grid;gap:4px;font-weight:700;font-size:14px}
+label small{font-weight:400;color:var(--muted)}
+.err{color:var(--bad);min-height:1.2em;margin:0;font-size:14px}
+.bar{display:flex;gap:8px;margin-bottom:12px}
+.item{display:grid;grid-template-columns:64px 1fr;gap:12px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px;margin-bottom:10px}
+.item.off{opacity:.6}
+.th{width:64px;height:64px;border-radius:12px;background:var(--blush);overflow:hidden;display:grid;place-items:center;color:var(--pink-2);font-size:12px}
+.th img{width:100%;height:100%;object-fit:cover}
+.meta b{display:block}.meta span{color:var(--muted);font-size:13px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}
+.tag{font-size:12px;padding:1px 8px;border-radius:99px;background:var(--blush);color:var(--pink-dk)}
+.tag.bad{background:#fde8e6;color:var(--bad)}
+.acts{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
+.sm{padding:7px 12px;font-size:14px;min-height:0}
+.fab{position:fixed;inset-inline-start:16px;bottom:max(16px,env(safe-area-inset-bottom));z-index:5;box-shadow:var(--shadow)}
+dialog.f{border:0;border-radius:20px;padding:0;width:min(560px,100vw - 20px);max-height:92vh;background:var(--cream);color:var(--ink)}
+dialog.f::backdrop{background:rgba(40,15,22,.5)}
+.fh{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--cream);z-index:2}
+.fh h2{font-size:20px}.x{border:0;background:none;font-size:28px;line-height:1;cursor:pointer;color:var(--muted)}
+.fb{padding:14px 16px;display:grid;gap:12px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.imgs{display:flex;gap:8px;flex-wrap:wrap}
+.im{position:relative;width:76px;height:76px;border-radius:12px;overflow:hidden;border:2px solid var(--line)}
+.im.main{border-color:var(--pink)}
+.im img{width:100%;height:100%;object-fit:cover}
+.im button{position:absolute;top:2px;inset-inline-start:2px;border:0;background:rgba(0,0,0,.6);color:#fff;border-radius:50%;width:22px;height:22px;cursor:pointer}
+.im i{position:absolute;bottom:0;inset-inline:0;background:var(--pink);color:#fff;font-size:11px;text-align:center;font-style:normal}
+.add-img{width:76px;height:76px;border:2px dashed var(--pink-2);border-radius:12px;display:grid;place-items:center;color:var(--pink);font-size:26px;cursor:pointer;background:#fff}
+.og{display:grid;grid-template-columns:1fr 2fr auto;gap:6px;margin-bottom:6px}
+.chk{display:flex;flex-wrap:wrap;gap:8px 18px}
+.chk label{display:flex;align-items:center;gap:6px;font-weight:500}
+.chk input{width:auto}
+.ff{position:sticky;bottom:0;background:var(--cream);border-top:1px solid var(--line);padding:12px 16px;display:grid;gap:6px}
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+  <form class="login" id="login">
+    <h1>إدارة Saso Store</h1>
+    <label>كلمة السر<input type="password" id="pw" autocomplete="current-password" required></label>
+    <p class="err" id="lerr" role="alert"></p>
+    <button class="btn" type="submit">دخول</button>
+  </form>
+  <div id="main" hidden>
+    <div class="top"><h1>المنتجات</h1><span><a href="index.html" target="_blank">شوفي الموقع</a> · <a href="#" id="out">خروج</a></span></div>
+    <div class="bar"><input type="search" id="q" placeholder="دوري على منتج…"></div>
+    <p class="err" id="gerr"></p>
+    <div id="list"></div>
+    <button class="btn fab" id="newBtn" type="button">+ منتج جديد</button>
+  </div>
+</div>
+
+<dialog class="f" id="dlg">
+  <div class="fh"><h2 id="dt">منتج جديد</h2><button class="x" type="button" id="dx" aria-label="إغلاق">×</button></div>
+  <div class="fb">
+    <label>الاسم<input id="fName" maxlength="120"></label>
+    <label>القسم<select id="fCat"></select></label>
+    <div class="row2">
+      <label>السعر (ج.م)<input id="fPrice" inputmode="decimal"></label>
+      <label>السعر قبل الخصم<small>سيبيه فاضي لو مفيش عرض</small><input id="fOld" inputmode="decimal"></label>
+    </div>
+    <div><b style="font-size:14px">الصور</b> <small style="color:var(--muted)">الأولى هي الصورة الرئيسية. دوسي على صورة عشان تخليها الرئيسية.</small>
+      <div class="imgs" id="imgs"></div>
+      <input type="file" id="file" accept="image/*" multiple hidden>
+    </div>
+    <label>الوصف<textarea id="fDesc" rows="3" maxlength="1500"></textarea></label>
+    <div>
+      <b style="font-size:14px">الاختيارات</b> <small style="color:var(--muted)">مثل المقاس أو اللون. القيم بينها فاصلة.</small>
+      <div id="opts"></div>
+      <button class="btn ghost sm" type="button" id="addOpt">+ إضافة اختيار</button>
+    </div>
+    <label>شارة على الصورة<small>مثلاً: جديد، حسب الطلب</small><input id="fBadge" maxlength="30"></label>
+    <div class="chk">
+      <label><input type="checkbox" id="fAvail">متاح</label>
+      <label><input type="checkbox" id="fFeat">مميز (يظهر الأول)</label>
+      <label><input type="checkbox" id="fFree">توصيل مجاني</label>
+      <label><input type="checkbox" id="fHide">مخفي عن الموقع</label>
+    </div>
+  </div>
+  <div class="ff"><p class="err" id="ferr" role="alert"></p><button class="btn" type="button" id="save">حفظ</button></div>
+</dialog>
+
+<script src="js/config.js"></script>
+<script>
+(function(){
+'use strict';
+const API=(window.SASO_CONFIG||{}).API_URL;
+const $=(s)=>document.querySelector(s);
+const esc=(v)=>String(v==null?'':v).replace(/[&<>"']/g,(c)=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MSG={auth:'كلمة السر غلط.',locked:'محاولات كتير غلط. استني 15 دقيقة وجربي تاني.',nopass:'لسه مفيش كلمة سر. من الشيت: Saso Store ← تعيين كلمة سر صفحة الإدارة.',name:'اكتبي اسم المنتج.',price:'اكتبي سعر صحيح.',image:'الصورة مش مقبولة.',too_big:'الصورة كبيرة قوي.',server:'حصلت مشكلة في السيستم. جربي تاني.'};
+let PW=sessionStorage.getItem('saso-admin')||'',P=[],CATS=[],editing=null,imgs=[],opts=[];
+const imgUrl=(u)=>{u=String(u||'').trim();if(!u)return'';const m=u.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=)([\w-]+)/);if(m)return'https://lh3.googleusercontent.com/d/'+m[1]+'=w600';if(/^(https?:|data:)/i.test(u))return u;return'images/'+u.replace(/^\/+/,'')};
+async function api(action,data){
+  if(!API)return{ok:false,error:'server'};
+  try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({action,password:PW},data||{})),redirect:'follow'});return await r.json()}
+  catch(e){return{ok:false,error:'server'}}
+}
+const yes=(v)=>/^(نعم|yes|true|1)$/i.test(String(v||'').trim());
+const no=(v)=>/^(لا|no|false|0)$/i.test(String(v||'').trim());
+
+async function enter(){
+  const r=await api('adminList');
+  if(!r.ok){PW='';sessionStorage.removeItem('saso-admin');$('#main').hidden=true;$('#login').hidden=false;$('#lerr').textContent=MSG[r.error]||MSG.server;return false}
+  P=r.products||[];CATS=r.cats||[];
+  sessionStorage.setItem('saso-admin',PW);
+  $('#login').hidden=true;$('#main').hidden=false;render();return true;
+}
+$('#login').addEventListener('submit',async(e)=>{e.preventDefault();PW=$('#pw').value;$('#lerr').textContent='بيدخل…';await enter()});
+$('#out').addEventListener('click',(e)=>{e.preventDefault();PW='';sessionStorage.removeItem('saso-admin');location.reload()});
+$('#q').addEventListener('input',render);
+
+function render(){
+  const q=$('#q').value.trim().toLowerCase();
+  const list=P.filter((p)=>!q||(p['الاسم']+' '+p['القسم']+' '+p['كود']).toLowerCase().includes(q));
+  $('#list').innerHTML=list.length?list.map((p)=>{
+    const im=imgUrl((p['الصورة']||'').trim());const off=yes(p['إخفاء']),out=no(p['متاح']);
+    return '<div class="item'+(off?' off':'')+'"><div class="th">'+(im?'<img src="'+esc(im)+'" alt="" loading="lazy">':'بدون صورة')+'</div>'+
+    '<div class="meta"><b>'+esc(p['الاسم'])+'</b><span>'+esc(p['القسم']||'')+' · كود '+esc(p['كود'])+'</span><div class="tags"><span class="tag">'+esc(p['السعر'])+' ج.م</span>'+(p['السعر قبل الخصم']?'<span class="tag">عرض</span>':'')+(out?'<span class="tag bad">خلص</span>':'')+(off?'<span class="tag bad">مخفي</span>':'')+'</div></div>'+
+    '<div class="acts"><button class="btn sm" data-e="'+esc(p['كود'])+'">تعديل</button><button class="btn ghost sm" data-a="'+esc(p['كود'])+'">'+(out?'رجّعيه متاح':'خلص')+'</button><button class="btn ghost sm" data-h="'+esc(p['كود'])+'">'+(off?'إظهار':'إخفاء')+'</button><button class="btn ghost sm" data-d="'+esc(p['كود'])+'">حذف</button></div></div>';
+  }).join(''):'<p class="err" style="color:var(--muted)">مفيش منتجات. دوسي «منتج جديد».</p>';
+}
+const find=(c)=>P.find((p)=>String(p['كود'])===String(c));
+async function quick(code,patch){
+  $('#gerr').textContent='';
+  const r=await api('adminSave',{product:Object.assign({'كود':code},patch)});
+  if(!r.ok){$('#gerr').textContent=MSG[r.error]||MSG.server;return}
+  Object.assign(find(code),patch);render();
+}
+$('#list').addEventListener('click',async(e)=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.e)return openForm(find(b.dataset.e));
+  if(b.dataset.a){const p=find(b.dataset.a);return quick(p['كود'],{'متاح':no(p['متاح'])?'نعم':'لا'})}
+  if(b.dataset.h){const p=find(b.dataset.h);return quick(p['كود'],{'إخفاء':yes(p['إخفاء'])?'':'نعم'})}
+  if(b.dataset.d){const p=find(b.dataset.d);if(!confirm('تحذفي «'+p['الاسم']+'» نهائي؟'))return;
+    const r=await api('adminDelete',{code:p['كود']});if(r.ok){P=P.filter((x)=>x!==p);render()}else $('#gerr').textContent=MSG[r.error]||MSG.server}
+});
+
+/* ---- form ---- */
+function parseOpts(s){return String(s||'').split('|').map((g)=>{const i=g.search(/[:：]/);return i>-1?{l:g.slice(0,i).trim(),v:g.slice(i+1).split(/[،,]/).map((x)=>x.trim()).filter(Boolean).join('، ')}:{l:'',v:g.trim()}}).filter((o)=>o.l||o.v)}
+const optStr=()=>opts.filter((o)=>o.l.trim()&&o.v.trim()).map((o)=>o.l.trim()+': '+o.v.split(/[،,]/).map((x)=>x.trim()).filter(Boolean).join('، ')).join(' | ');
+function drawImgs(){
+  $('#imgs').innerHTML=imgs.map((u,i)=>'<div class="im'+(i?'':' main')+'" data-i="'+i+'"><img src="'+esc(u.pending||imgUrl(u.url))+'" alt="">'+(i?'':'<i>رئيسية</i>')+'<button type="button" data-rm="'+i+'" aria-label="حذف الصورة">×</button></div>').join('')+'<div class="add-img" id="pick" role="button" aria-label="إضافة صورة">+</div>';
+}
+function drawOpts(){
+  $('#opts').innerHTML=opts.map((o,i)=>'<div class="og"><input data-ol="'+i+'" placeholder="الاسم: المقاس" value="'+esc(o.l)+'"><input data-ov="'+i+'" placeholder="S، M، L" value="'+esc(o.v)+'"><button class="btn ghost sm" type="button" data-or="'+i+'" aria-label="حذف">×</button></div>').join('');
+}
+function openForm(p){
+  editing=p||null;$('#dt').textContent=p?'تعديل المنتج':'منتج جديد';$('#ferr').textContent='';
+  $('#fCat').innerHTML=CATS.map((c)=>'<option>'+esc(c)+'</option>').join('');
+  const g=(k)=>p?String(p[k]||''):'';
+  if(p&&g('القسم')&&!CATS.includes(g('القسم')))$('#fCat').insertAdjacentHTML('beforeend','<option>'+esc(g('القسم'))+'</option>');
+  $('#fName').value=g('الاسم');$('#fCat').value=g('القسم')||CATS[0];$('#fPrice').value=g('السعر');$('#fOld').value=g('السعر قبل الخصم');
+  $('#fDesc').value=g('الوصف');$('#fBadge').value=g('شارة');
+  $('#fAvail').checked=p?!no(p['متاح']):true;$('#fFeat').checked=yes(g('مميز'));$('#fFree').checked=yes(g('توصيل مجاني'));$('#fHide').checked=yes(g('إخفاء'));
+  imgs=[g('الصورة')].concat(g('صور إضافية').split(/[،,]/)).map((x)=>x.trim()).filter(Boolean).map((u)=>({url:u}));
+  opts=parseOpts(g('الاختيارات')).map((o)=>({l:o.l,v:o.v}));
+  drawImgs();drawOpts();$('#dlg').showModal();
+}
+$('#newBtn').addEventListener('click',()=>openForm(null));
+$('#dx').addEventListener('click',()=>$('#dlg').close());
+$('#addOpt').addEventListener('click',()=>{opts.push({l:'',v:''});drawOpts()});
+$('#opts').addEventListener('input',(e)=>{const t=e.target;if(t.dataset.ol!=null)opts[+t.dataset.ol].l=t.value;if(t.dataset.ov!=null)opts[+t.dataset.ov].v=t.value});
+$('#opts').addEventListener('click',(e)=>{const b=e.target.closest('[data-or]');if(b){opts.splice(+b.dataset.or,1);drawOpts()}});
+$('#imgs').addEventListener('click',(e)=>{
+  if(e.target.closest('#pick'))return $('#file').click();
+  const rm=e.target.closest('[data-rm]');if(rm){imgs.splice(+rm.dataset.rm,1);return drawImgs()}
+  const im=e.target.closest('.im');if(im&&+im.dataset.i>0){const [x]=imgs.splice(+im.dataset.i,1);imgs.unshift(x);drawImgs()}
+});
+function shrink(file){return new Promise((res,rej)=>{const r=new FileReader();r.onerror=rej;r.onload=()=>{const im=new Image();im.onerror=rej;im.onload=()=>{const k=Math.min(1,1200/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.82))};im.src=r.result};r.readAsDataURL(file)})}
+$('#file').addEventListener('change',async(e)=>{
+  for(const f of e.target.files){try{imgs.push({pending:await shrink(f)})}catch(x){$('#ferr').textContent='مقدرتش أقرا الصورة دي.'}}
+  e.target.value='';drawImgs();
+});
+$('#save').addEventListener('click',async()=>{
+  const err=$('#ferr');err.textContent='';
+  const name=$('#fName').value.trim(),price=parseFloat($('#fPrice').value.replace(/[٠-٩]/g,(d)=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
+  const old=$('#fOld').value.trim()?parseFloat($('#fOld').value.replace(/[٠-٩]/g,(d)=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d))):'';
+  if(!name)return err.textContent=MSG.name;
+  if(!(price>0))return err.textContent=MSG.price;
+  if(old!==''&&!(old>price))return err.textContent='السعر قبل الخصم لازم يكون أكبر من السعر. أو سيبيه فاضي.';
+  const btn=$('#save');btn.disabled=true;
+  const urls=[];let n=0;const total=imgs.filter((i)=>i.pending).length;
+  for(const i of imgs){
+    if(!i.pending){urls.push(i.url);continue}
+    btn.textContent='بيرفع الصور '+(++n)+'/'+total+'…';
+    const r=await api('adminUpload',{data:i.pending});
+    if(!r.ok){err.textContent=MSG[r.error]||MSG.server;btn.disabled=false;btn.textContent='حفظ';return}
+    i.url=r.url;delete i.pending;urls.push(r.url);
+  }
+  btn.textContent='بيحفظ…';
+  const product={'كود':editing?editing['كود']:'','الاسم':name,'القسم':$('#fCat').value,'السعر':price,'السعر قبل الخصم':old,'الصورة':urls[0]||'','صور إضافية':urls.slice(1).join('، '),'الوصف':$('#fDesc').value.trim(),'الاختيارات':optStr(),'شارة':$('#fBadge').value.trim(),
+    'متاح':$('#fAvail').checked?'نعم':'لا','مميز':$('#fFeat').checked?'نعم':'','توصيل مجاني':$('#fFree').checked?'نعم':'','إخفاء':$('#fHide').checked?'نعم':''};
+  const r=await api('adminSave',{product});
+  btn.disabled=false;btn.textContent='حفظ';
+  if(!r.ok){err.textContent=MSG[r.error]||MSG.server;return}
+  if(editing)Object.assign(editing,product);else P.push(Object.assign({},product,{'كود':r.code}));
+  $('#dlg').close();render();
+});
+document.getElementById('dlg').addEventListener('click',(e)=>{if(e.target===e.currentTarget)e.currentTarget.close()});
+if(PW)enter();
+})();
+</script>
+</body>
+</html>
