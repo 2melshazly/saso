@@ -120,7 +120,7 @@
     });
     saveCart();
     applySettings();
-    renderCats(); renderChips(); renderOffers(); renderGrid(); renderCart();
+    renderCats(); renderChips(); renderOffers(); renderGrid(); renderCart(); renderFaq();
   }
 
   /* ---------- settings ---------- */
@@ -143,6 +143,19 @@
     add(fb, 'فيسبوك', '<svg viewBox="0 0 24 24"><path d="M14 8h3V4h-3a4 4 0 0 0-4 4v3H7v4h3v7h4v-7h3l1-4h-4V8z"/></svg>');
     add(ig, 'انستجرام', '<svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".6"/></svg>');
     add(tt, 'تيك توك', '<svg viewBox="0 0 24 24"><path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5M14 3c.5 2.5 2.3 4.2 5 4.5"/></svg>');
+  }
+
+  function renderFaq() {
+    const dep = String(setting('العربون', '')).trim(), lead = setting('مدة التنفيذ', ''), fo = freeOver();
+    const qa = [
+      ['إزاي بدفع؟', dep ? 'بتدفعي عربون ' + dep + ' مقدماً على ' + (payMethods().map((m) => m.v).join(' أو ') || 'الواتساب') + '، والباقي كاش عند الاستلام.' : 'الدفع كاش عند الاستلام.'],
+      ['التوصيل لحد فين وبكام؟', 'بنوصّل لمناطق إسكندرية، والسعر بيظهرلك أول ما تختاري منطقتك.' + (fo ? ' والتوصيل مجاني للطلبات فوق ' + money(fo) + '.' : '')],
+      ['الطلب بياخد قد إيه؟', lead || 'بنأكد معاكي مدة التنفيذ على الواتساب بعد العربون.'],
+      ['سياسة الاستبدال والاسترجاع', setting('سياسة الاستبدال', '')],
+      ['مواعيد الشغل', setting('مواعيد الشغل', '')]
+    ].filter((x) => x[1]);
+    $('#faqList').innerHTML = qa.map((x) => '<details><summary>' + esc(x[0]) + '</summary><p>' + esc(x[1]) + '</p></details>').join('');
+    if (lead) $('#leadStep').textContent = lead + '، ويوصلك لحد البيت والباقي عند الاستلام.';
   }
 
   /* ---------- rendering ---------- */
