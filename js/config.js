@@ -5,7 +5,7 @@
 window.SASO_CONFIG = {
   // لينك الـ Web app من Google Apps Script (بينتهي بـ /exec)
   // سيبه فاضي "" عشان الموقع يشتغل بمنتجات تجريبية.
-  API_URL: "https://script.google.com/macros/s/AKfycby5WIYg2dN1vRGqMJH89vMkzRm10CR-d9ZMCwGC4qpMTQvU_vH-NCy3GT24bU6Quw7XcQ/exec",
+  API_URL: "https://script.google.com/macros/s/AKfycbxY2vB9pk4ezFjr-jI5SnS2BbsN6-2XAs2OVB4W7v-v6rEK5LsYauHnlaNLuhi8VXKuKw/exec",
 
   // القيم دي بتتستخدم لو تاب الإعدادات في الشيت فاضي
   WHATSAPP: "201289651443",
