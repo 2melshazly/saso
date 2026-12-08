@@ -8,7 +8,28 @@
 <title>إدارة Saso Store</title>
 <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@600;700&family=Tajawal:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="css/style.css">
+<style>
+:root{--pink:#8E3F4F;--pink-dk:#6F2E3C;--pink-2:#C9808D;--blush:#F6E4E1;--cream:#FBF6F3;--ink:#3E2228;--muted:#7A5F63;--line:#EBD9D5;--bad:#B3261E;--ok:#2E7D57;--r:18px;--shadow:0 10px 30px -18px rgba(90,30,45,.45)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:'Tajawal','Segoe UI',Tahoma,sans-serif;font-size:16px;line-height:1.6}
+h1,h2{font-family:'El Messiri','Tajawal',sans-serif;margin:0}
+a{color:var(--pink)}
+.btn{font:inherit;font-weight:700;border:2px solid var(--pink);background:var(--pink);color:#fff;border-radius:99px;padding:11px 22px;cursor:pointer}
+.btn.ghost{background:#fff;color:var(--pink)}
+.btn:disabled{opacity:.55}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:14px;padding-bottom:4px}
+.tabs button{font:inherit;font-weight:700;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:99px;padding:8px 16px;cursor:pointer;white-space:nowrap}
+.tabs button[aria-pressed=true]{background:var(--pink);color:#fff;border-color:var(--pink)}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;display:grid;gap:8px}
+.card h3{margin:0;font-size:17px}
+.kv{display:flex;justify-content:space-between;gap:10px;font-size:14px}.kv span:first-child{color:var(--muted)}
+.pre{white-space:pre-line;font-size:14px;background:var(--cream);border-radius:10px;padding:8px 10px}
+.tag.ok{background:#e3f4ea;color:var(--ok)}
+.sec{display:grid;gap:12px}
+.ar{display:grid;grid-template-columns:2fr 1fr auto;gap:6px;margin-bottom:6px}
+.note{color:var(--muted);font-size:13px;margin:0}
+.okmsg{color:var(--ok);font-size:14px;margin:0;min-height:1.2em}
+</style>
 <style>
 body{padding-bottom:90px}
 .wrap{max-width:760px;margin:0 auto;padding:16px}
@@ -62,11 +83,35 @@ dialog.f::backdrop{background:rgba(40,15,22,.5)}
     <button class="btn" type="submit">دخول</button>
   </form>
   <div id="main" hidden>
-    <div class="top"><h1>المنتجات</h1><span><a href="index.html" target="_blank">شوفي الموقع</a> · <a href="#" id="out">خروج</a></span></div>
-    <div class="bar"><input type="search" id="q" placeholder="دوري على منتج…"></div>
+    <div class="top"><h1>إدارة المتجر</h1><span><a href="index.html" target="_blank">شوفي الموقع</a> · <a href="#" id="out">خروج</a></span></div>
+    <div class="tabs" id="tabs"><button data-t="products" aria-pressed="true">المنتجات</button><button data-t="orders" aria-pressed="false">الطلبات</button><button data-t="cats" aria-pressed="false">الأقسام</button><button data-t="areas" aria-pressed="false">المناطق والتوصيل</button><button data-t="settings" aria-pressed="false">الإعدادات</button></div>
     <p class="err" id="gerr"></p>
-    <div id="list"></div>
-    <button class="btn fab" id="newBtn" type="button">+ منتج جديد</button>
+    <div id="pane-products" data-pane>
+      <div class="bar"><input type="search" id="q" placeholder="دوري على منتج…"></div>
+      <div id="list"></div>
+      <button class="btn fab" id="newBtn" type="button">+ منتج جديد</button>
+    </div>
+    <div id="pane-orders" data-pane hidden>
+      <div class="bar"><select id="ofilter"></select></div>
+      <div id="olist"></div>
+    </div>
+    <div id="pane-cats" data-pane hidden>
+      <p class="note">الأقسام اللي بتظهر في الموقع وفي نموذج المنتج. اتحكمي في الاسم والأيقونة والترتيب. لو غيرتي اسم قسم، منتجاته بتتنقل للاسم الجديد لوحدها. قسم عليه منتجات مينفعش يتحذف قبل ما تنقلي منتجاته.</p>
+      <div id="clist" style="margin-top:10px"></div>
+      <div class="bar"><button class="btn ghost" type="button" id="addCat">+ قسم جديد</button></div>
+      <p class="err" id="cerr"></p><p class="okmsg" id="cok"></p><button class="btn" type="button" id="saveCats">حفظ الأقسام</button>
+    </div>
+    <div id="pane-areas" data-pane hidden>
+      <p class="note">اكتبي سعر التوصيل قدام كل منطقة. لو سبتيه فاضي هتتطبق «سعر التوصيل» العام من الإعدادات. 0 = توصيل مجاني للمنطقة دي.</p>
+      <div id="alist" style="margin-top:10px"></div>
+      <div class="bar"><button class="btn ghost" type="button" id="addArea">+ منطقة جديدة</button></div>
+      <p class="okmsg" id="aok"></p><button class="btn" type="button" id="saveAreas">حفظ المناطق</button>
+    </div>
+    <div id="pane-settings" data-pane hidden>
+      <div class="sec" id="sform"></div>
+      <p class="err" id="serr"></p><p class="okmsg" id="sok"></p>
+      <button class="btn" type="button" id="saveSettings">حفظ الإعدادات</button>
+    </div>
   </div>
 </div>
 
@@ -107,8 +152,8 @@ dialog.f::backdrop{background:rgba(40,15,22,.5)}
 const API=(window.SASO_CONFIG||{}).API_URL;
 const $=(s)=>document.querySelector(s);
 const esc=(v)=>String(v==null?'':v).replace(/[&<>"']/g,(c)=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const MSG={auth:'كلمة السر غلط.',locked:'محاولات كتير غلط. استني 15 دقيقة وجربي تاني.',nopass:'لسه مفيش كلمة سر. من الشيت: Saso Store ← تعيين كلمة سر صفحة الإدارة.',name:'اكتبي اسم المنتج.',price:'اكتبي سعر صحيح.',image:'الصورة مش مقبولة.',too_big:'الصورة كبيرة قوي.',server:'حصلت مشكلة في السيستم. جربي تاني.'};
-let PW=sessionStorage.getItem('saso-admin')||'',P=[],CATS=[],editing=null,imgs=[],opts=[];
+const MSG={cats:'ضيفي قسم واحد على الأقل.',cat_dup:'في قسمين بنفس الاسم.',auth:'كلمة السر غلط.',locked:'محاولات كتير غلط. استني 15 دقيقة وجربي تاني.',nopass:'لسه مفيش كلمة سر. من الشيت: Saso Store ← تعيين كلمة سر صفحة الإدارة.',name:'اكتبي اسم المنتج.',price:'اكتبي سعر صحيح.',image:'الصورة مش مقبولة.',too_big:'الصورة كبيرة قوي.',short_pw:'كلمة السر قصيرة (6 على الأقل).',areas:'ضيفي منطقة واحدة على الأقل.',missing:'مش لاقي العنصر ده.',status:'حالة غير صحيحة.',server:'حصلت مشكلة في السيستم. جربي تاني.'};
+let PW=sessionStorage.getItem('saso-admin')||'',P=[],CATS=[],CATOBJ=[],editing=null,imgs=[],opts=[];
 const imgUrl=(u)=>{u=String(u||'').trim();if(!u)return'';const m=u.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=)([\w-]+)/);if(m)return'https://lh3.googleusercontent.com/d/'+m[1]+'=w600';if(/^(https?:|data:)/i.test(u))return u;return'images/'+u.replace(/^\/+/,'')};
 async function api(action,data){
   if(!API)return{ok:false,error:'server'};
@@ -121,7 +166,7 @@ const no=(v)=>/^(لا|no|false|0)$/i.test(String(v||'').trim());
 async function enter(){
   const r=await api('adminList');
   if(!r.ok){PW='';sessionStorage.removeItem('saso-admin');$('#main').hidden=true;$('#login').hidden=false;$('#lerr').textContent=MSG[r.error]||MSG.server;return false}
-  P=r.products||[];CATS=r.cats||[];
+  P=r.products||[];CATS=r.cats||[];CATOBJ=r.categories||CATS.map((n)=>({name:n,icon:'bag'}));
   sessionStorage.setItem('saso-admin',PW);
   $('#login').hidden=true;$('#main').hidden=false;render();return true;
 }
@@ -131,6 +176,7 @@ $('#q').addEventListener('input',render);
 
 function render(){
   const q=$('#q').value.trim().toLowerCase();
+  $('#gerr').textContent=P.some((p)=>!String(p['كود']||'').trim())?'في منتجات من غير كود، عشان كده التعديل والحذف مش هيشتغلوا. حدّثي Code.gs واعملي Deploy بنسخة جديدة (New version) وبعدين افتحي الصفحة تاني.':'';
   const list=P.filter((p)=>!q||(p['الاسم']+' '+p['القسم']+' '+p['كود']).toLowerCase().includes(q));
   $('#list').innerHTML=list.length?list.map((p)=>{
     const im=imgUrl((p['الصورة']||'').trim());const off=yes(p['إخفاء']),out=no(p['متاح']);
@@ -217,6 +263,104 @@ $('#save').addEventListener('click',async()=>{
   $('#dlg').close();render();
 });
 document.getElementById('dlg').addEventListener('click',(e)=>{if(e.target===e.currentTarget)e.currentTarget.close()});
+
+/* ---- tabs ---- */
+const loaded={};
+$('#tabs').addEventListener('click',(e)=>{const b=e.target.closest('button');if(!b)return;
+  document.querySelectorAll('#tabs button').forEach((x)=>x.setAttribute('aria-pressed',String(x===b)));
+  document.querySelectorAll('[data-pane]').forEach((p)=>p.hidden=p.id!=='pane-'+b.dataset.t);
+  $('#gerr').textContent='';
+  if(b.dataset.t==='orders')loadOrders();if(b.dataset.t==='cats')drawCats();if(b.dataset.t==='areas'&&!loaded.areas)loadAreas();if(b.dataset.t==='settings'&&!loaded.settings)loadSettings();
+});
+const fail=(el,r)=>{el.textContent=MSG[r.error]||MSG.server};
+
+/* ---- orders ---- */
+let ORD=[],STAT=[];
+async function loadOrders(){
+  const r=await api('adminOrders');if(!r.ok)return fail($('#gerr'),r);
+  ORD=r.orders||[];STAT=r.statuses||[];
+  const cur=$('#ofilter').value||'all';
+  $('#ofilter').innerHTML='<option value="all">كل الطلبات ('+ORD.length+')</option>'+STAT.map((s)=>'<option value="'+esc(s)+'">'+esc(s)+' ('+ORD.filter((o)=>o['حالة الطلب']===s).length+')</option>').join('');
+  $('#ofilter').value=cur;drawOrders();
+}
+const waLink=(ph)=>'https://wa.me/2'+String(ph).replace(/\D/g,'').replace(/^0/,'0');
+function drawOrders(){
+  const f=$('#ofilter').value;const list=ORD.filter((o)=>f==='all'||o['حالة الطلب']===f);
+  $('#olist').innerHTML=list.length?list.map((o)=>{
+    const id=esc(o['رقم الطلب']),got=String(o['العربون وصل؟']).toUpperCase()==='TRUE';
+    return '<div class="card"><div class="kv"><h3>'+id+' — '+esc(o['الاسم'])+'</h3><span>'+esc(o['التاريخ'])+'</span></div>'+
+    '<div class="kv"><span>الموبايل</span><span><a href="tel:'+esc(o['الموبايل'])+'">'+esc(o['الموبايل'])+'</a> · <a target="_blank" rel="noopener" href="'+esc(waLink(o['الموبايل']))+'">واتساب</a></span></div>'+
+    '<div class="kv"><span>العنوان</span><span>'+esc(o['المنطقة'])+' — '+esc(o['العنوان'])+'</span></div>'+
+    '<div class="pre">'+esc(o['المنتجات'])+'</div>'+
+    '<div class="kv"><span>الإجمالي</span><b>'+esc(o['الإجمالي (ج.م)'])+' ج.م</b></div>'+
+    '<div class="kv"><span>العربون ('+esc(o['العربون عن طريق']||'—')+')</span><span>'+esc(o['العربون (ج.م)'])+' ج.م · الباقي '+esc(o['الباقي عند الاستلام (ج.م)'])+'</span></div>'+
+    (o['ملاحظات']?'<div class="kv"><span>ملاحظات</span><span>'+esc(o['ملاحظات'])+'</span></div>':'')+
+    '<div class="chk"><label><input type="checkbox" data-od="'+id+'"'+(got?' checked':'')+'>العربون وصل</label></div>'+
+    '<select data-os="'+id+'">'+STAT.map((s)=>'<option'+(s===o['حالة الطلب']?' selected':'')+'>'+esc(s)+'</option>').join('')+'</select></div>';
+  }).join(''):'<p class="note">مفيش طلبات هنا.</p>';
+}
+$('#ofilter').addEventListener('change',drawOrders);
+$('#olist').addEventListener('change',async(e)=>{
+  const t=e.target,id=t.dataset.od||t.dataset.os;if(!id)return;
+  const o=ORD.find((x)=>x['رقم الطلب']===id);const body={id};
+  if(t.dataset.od){body.deposit=t.checked;if(t.checked&&o['حالة الطلب']===STAT[0])body.status=STAT[1]}else body.status=t.value;
+  const r=await api('adminOrderUpdate',body);
+  if(!r.ok)fail($('#gerr'),r);
+  await loadOrders();
+});
+
+/* ---- categories ---- */
+const ICONS=[['phone','موبايل'],['gift','هدية'],['shirt','لبس'],['home','بيت'],['wallet','محفظة'],['key','مفاتيح'],['ring','خاتم'],['makeup','مكياج'],['bag','شنطة'],['heart','قلب'],['star','نجمة'],['sparkle','لمعة']];
+let CL=[];
+function drawCats(){
+  if(!CL.length)CL=CATOBJ.map((c)=>({name:c.name,icon:c.icon||'bag',old:c.name}));
+  $('#clist').innerHTML=CL.map((c,i)=>'<div class="card"><input data-cn="'+i+'" value="'+esc(c.name)+'" placeholder="اسم القسم"><div class="ar" style="grid-template-columns:1fr auto auto auto"><select data-ci="'+i+'">'+ICONS.map((x)=>'<option value="'+x[0]+'"'+(x[0]===c.icon?' selected':'')+'>'+x[1]+'</option>').join('')+'</select><button class="btn ghost sm" type="button" data-cu="'+i+'" aria-label="فوق">↑</button><button class="btn ghost sm" type="button" data-cd="'+i+'" aria-label="تحت">↓</button><button class="btn ghost sm" type="button" data-cx="'+i+'" aria-label="حذف">×</button></div></div>').join('');
+}
+$('#clist').addEventListener('input',(e)=>{const t=e.target;if(t.dataset.cn!=null)CL[+t.dataset.cn].name=t.value});
+$('#clist').addEventListener('change',(e)=>{const t=e.target;if(t.dataset.ci!=null)CL[+t.dataset.ci].icon=t.value});
+$('#clist').addEventListener('click',(e)=>{const b=e.target.closest('button');if(!b)return;
+  const mv=(i,d)=>{const j=i+d;if(j<0||j>=CL.length)return;[CL[i],CL[j]]=[CL[j],CL[i]];drawCats()};
+  if(b.dataset.cu!=null)mv(+b.dataset.cu,-1);if(b.dataset.cd!=null)mv(+b.dataset.cd,1);
+  if(b.dataset.cx!=null){CL.splice(+b.dataset.cx,1);drawCats()}
+});
+$('#addCat').addEventListener('click',()=>{CL.push({name:'',icon:'bag',old:''});drawCats();const l=document.querySelectorAll('[data-cn]');l[l.length-1].focus()});
+$('#saveCats').addEventListener('click',async()=>{
+  $('#cerr').textContent='';$('#cok').textContent='';
+  const r=await api('adminSetCats',{cats:CL.filter((c)=>c.name.trim())});
+  if(!r.ok){$('#cerr').textContent=r.error==='cat_in_use'?'قسم «'+r.name+'» عليه '+r.count+' منتج. انقلي منتجاته لقسم تاني الأول وبعدين احذفيه.':(MSG[r.error]||MSG.server);return}
+  $('#cok').textContent='اتحفظت. الموقع بيقرأها على طول.';
+  CL=[];await enter();document.querySelectorAll('[data-pane]').forEach((x)=>x.hidden=x.id!=='pane-cats');drawCats();
+});
+
+/* ---- areas ---- */
+let AR=[];
+async function loadAreas(){const r=await api('adminGetAreas');if(!r.ok)return fail($('#gerr'),r);AR=r.areas.map((a)=>({area:a.area,fee:a.fee}));loaded.areas=1;drawAreas()}
+function drawAreas(){$('#alist').innerHTML=AR.map((a,i)=>'<div class="ar"><input data-an="'+i+'" value="'+esc(a.area)+'" placeholder="اسم المنطقة"><input data-af="'+i+'" value="'+esc(a.fee)+'" inputmode="numeric" placeholder="عام"><button class="btn ghost sm" type="button" data-ad="'+i+'" aria-label="حذف">×</button></div>').join('')}
+$('#alist').addEventListener('input',(e)=>{const t=e.target;if(t.dataset.an!=null)AR[+t.dataset.an].area=t.value;if(t.dataset.af!=null)AR[+t.dataset.af].fee=t.value});
+$('#alist').addEventListener('click',(e)=>{const b=e.target.closest('[data-ad]');if(b){AR.splice(+b.dataset.ad,1);drawAreas()}});
+$('#addArea').addEventListener('click',()=>{AR.push({area:'',fee:''});drawAreas();const l=document.querySelectorAll('[data-an]');l[l.length-1].focus()});
+$('#saveAreas').addEventListener('click',async()=>{
+  $('#aok').textContent='';const r=await api('adminSetAreas',{areas:AR.filter((a)=>a.area.trim())});
+  if(r.ok)$('#aok').textContent='اتحفظت. الموقع بيقرأها على طول.';else fail($('#aok'),r);
+});
+
+/* ---- settings ---- */
+const SF=[['شريط الإعلان','شريط الإعلان','جملة بتظهر فوق الموقع. امسحيها عشان تختفي.'],['العربون','العربون','نسبة زي 50% أو مبلغ ثابت زي 100. فاضي = دفع عند الاستلام.'],['فودافون كاش','رقم فودافون كاش',''],['انستاباي','عنوان انستاباي','لو فاضي، الاختيار مش هيظهر.'],['رقم الواتساب','رقم الواتساب','الرقم اللي الطلبات بتوصل عليه.'],['سعر التوصيل','سعر التوصيل العام','بيتطبق على كل المناطق اللي من غير سعر خاص.'],['توصيل مجاني فوق','توصيل مجاني فوق مبلغ','لو الطلب عدّى المبلغ ده. فاضي = مفيش.'],['مدة التنفيذ','مدة التنفيذ','مثلاً: من 3 لـ 5 أيام بعد العربون.'],['عنوان الواجهة','عنوان الصفحة الرئيسية','العنوان الكبير فوق الموقع. استخدمي | لنزول سطر. فاضي = العنوان الأصلي.'],['نص الواجهة','النص تحت العنوان','فاضي = النص الأصلي.'],['سياسة الاستبدال','سياسة الاستبدال والاسترجاع','بتظهر في الأسئلة الشائعة.'],['مواعيد الشغل','مواعيد الشغل',''],['فيسبوك','لينك فيسبوك',''],['انستجرام','لينك انستجرام',''],['تيك توك','لينك تيك توك',''],['إيميل الإشعارات','إيميل الإشعارات','إيميل يوصله تنبيه بكل طلب جديد.']];
+async function loadSettings(){
+  const r=await api('adminGetSettings');if(!r.ok)return fail($('#gerr'),r);loaded.settings=1;
+  $('#sform').innerHTML=SF.map((f,i)=>{const long=['سياسة الاستبدال','شريط الإعلان','نص الواجهة','عنوان الواجهة'].includes(f[0]);
+    return '<label>'+f[1]+(f[2]?'<small>'+f[2]+'</small>':'')+(long?'<textarea data-s="'+f[0]+'" rows="2">'+esc(r.settings[f[0]])+'</textarea>':'<input data-s="'+f[0]+'" value="'+esc(r.settings[f[0]])+'">')+'</label>'}).join('')+
+    '<label>كلمة سر جديدة<small>سيبيها فاضية لو مش عايزة تغيريها (6 حروف أو أرقام على الأقل).</small><input type="password" id="newPw" autocomplete="new-password"></label>';
+}
+$('#saveSettings').addEventListener('click',async()=>{
+  $('#serr').textContent='';$('#sok').textContent='';
+  const st={};document.querySelectorAll('[data-s]').forEach((i)=>st[i.dataset.s]=i.value);
+  const np=$('#newPw').value;const r=await api('adminSetSettings',{settings:st,newPassword:np});
+  if(!r.ok)return fail($('#serr'),r);
+  if(np){PW=np;sessionStorage.setItem('saso-admin',PW);$('#newPw').value=''}
+  $('#sok').textContent='اتحفظت. التغييرات بتظهر في الموقع على طول.';
+});
+
 if(PW)enter();
 })();
 </script>
