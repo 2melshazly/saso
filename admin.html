@@ -9,6 +9,7 @@
 <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@600;700&family=Tajawal:wght@400;500;700&display=swap">
 <style>
+[hidden]{display:none!important}
 :root{--pink:#8E3F4F;--pink-dk:#6F2E3C;--pink-2:#C9808D;--blush:#F6E4E1;--cream:#FBF6F3;--ink:#3E2228;--muted:#7A5F63;--line:#EBD9D5;--bad:#B3261E;--ok:#2E7D57;--r:18px;--shadow:0 10px 30px -18px rgba(90,30,45,.45)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--cream);color:var(--ink);font-family:'Tajawal','Segoe UI',Tahoma,sans-serif;font-size:16px;line-height:1.6}
@@ -152,7 +153,7 @@ dialog.f::backdrop{background:rgba(40,15,22,.5)}
 const API=(window.SASO_CONFIG||{}).API_URL;
 const $=(s)=>document.querySelector(s);
 const esc=(v)=>String(v==null?'':v).replace(/[&<>"']/g,(c)=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const MSG={cats:'ضيفي قسم واحد على الأقل.',cat_dup:'في قسمين بنفس الاسم.',auth:'كلمة السر غلط.',locked:'محاولات كتير غلط. استني 15 دقيقة وجربي تاني.',nopass:'لسه مفيش كلمة سر. من الشيت: Saso Store ← تعيين كلمة سر صفحة الإدارة.',name:'اكتبي اسم المنتج.',price:'اكتبي سعر صحيح.',image:'الصورة مش مقبولة.',too_big:'الصورة كبيرة قوي.',short_pw:'كلمة السر قصيرة (6 على الأقل).',areas:'ضيفي منطقة واحدة على الأقل.',missing:'مش لاقي العنصر ده.',status:'حالة غير صحيحة.',server:'حصلت مشكلة في السيستم. جربي تاني.'};
+const MSG={stale:'الشيت اتغير في الأثناء. حدّثي الصفحة وجربي تاني.',cats:'ضيفي قسم واحد على الأقل.',cat_dup:'في قسمين بنفس الاسم.',auth:'كلمة السر غلط.',locked:'محاولات كتير غلط. استني 15 دقيقة وجربي تاني.',nopass:'لسه مفيش كلمة سر. من الشيت: Saso Store ← تعيين كلمة سر صفحة الإدارة.',name:'اكتبي اسم المنتج.',price:'اكتبي سعر صحيح.',image:'الصورة مش مقبولة.',too_big:'الصورة كبيرة قوي.',short_pw:'كلمة السر قصيرة (6 على الأقل).',areas:'ضيفي منطقة واحدة على الأقل.',missing:'مش لاقي العنصر ده.',status:'حالة غير صحيحة.',server:'حصلت مشكلة في السيستم. جربي تاني.'};
 let PW=sessionStorage.getItem('saso-admin')||'',P=[],CATS=[],CATOBJ=[],editing=null,imgs=[],opts=[];
 const imgUrl=(u)=>{u=String(u||'').trim();if(!u)return'';const m=u.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=)([\w-]+)/);if(m)return'https://lh3.googleusercontent.com/d/'+m[1]+'=w600';if(/^(https?:|data:)/i.test(u))return u;return'images/'+u.replace(/^\/+/,'')};
 async function api(action,data){
@@ -176,29 +177,29 @@ $('#q').addEventListener('input',render);
 
 function render(){
   const q=$('#q').value.trim().toLowerCase();
-  $('#gerr').textContent=P.some((p)=>!String(p['كود']||'').trim())?'في منتجات من غير كود، عشان كده التعديل والحذف مش هيشتغلوا. حدّثي Code.gs واعملي Deploy بنسخة جديدة (New version) وبعدين افتحي الصفحة تاني.':'';
   const list=P.filter((p)=>!q||(p['الاسم']+' '+p['القسم']+' '+p['كود']).toLowerCase().includes(q));
   $('#list').innerHTML=list.length?list.map((p)=>{
     const im=imgUrl((p['الصورة']||'').trim());const off=yes(p['إخفاء']),out=no(p['متاح']);
     return '<div class="item'+(off?' off':'')+'"><div class="th">'+(im?'<img src="'+esc(im)+'" alt="" loading="lazy">':'بدون صورة')+'</div>'+
-    '<div class="meta"><b>'+esc(p['الاسم'])+'</b><span>'+esc(p['القسم']||'')+' · كود '+esc(p['كود'])+'</span><div class="tags"><span class="tag">'+esc(p['السعر'])+' ج.م</span>'+(p['السعر قبل الخصم']?'<span class="tag">عرض</span>':'')+(out?'<span class="tag bad">خلص</span>':'')+(off?'<span class="tag bad">مخفي</span>':'')+'</div></div>'+
-    '<div class="acts"><button class="btn sm" data-e="'+esc(p['كود'])+'">تعديل</button><button class="btn ghost sm" data-a="'+esc(p['كود'])+'">'+(out?'رجّعيه متاح':'خلص')+'</button><button class="btn ghost sm" data-h="'+esc(p['كود'])+'">'+(off?'إظهار':'إخفاء')+'</button><button class="btn ghost sm" data-d="'+esc(p['كود'])+'">حذف</button></div></div>';
+    '<div class="meta"><b>'+esc(p['الاسم'])+'</b><span>'+esc(p['القسم']||'')+(String(p['كود']||'').trim()?' · كود '+esc(p['كود']):'')+'</span><div class="tags"><span class="tag">'+esc(p['السعر'])+' ج.م</span>'+(p['السعر قبل الخصم']?'<span class="tag">عرض</span>':'')+(out?'<span class="tag bad">خلص</span>':'')+(off?'<span class="tag bad">مخفي</span>':'')+'</div></div>'+
+    '<div class="acts"><button class="btn sm" data-e="'+p._row+'">تعديل</button><button class="btn ghost sm" data-a="'+p._row+'">'+(out?'رجّعيه متاح':'خلص')+'</button><button class="btn ghost sm" data-h="'+p._row+'">'+(off?'إظهار':'إخفاء')+'</button><button class="btn ghost sm" data-d="'+p._row+'">حذف</button></div></div>';
   }).join(''):'<p class="err" style="color:var(--muted)">مفيش منتجات. دوسي «منتج جديد».</p>';
 }
-const find=(c)=>P.find((p)=>String(p['كود'])===String(c));
-async function quick(code,patch){
+const find=(r)=>P.find((p)=>String(p._row)===String(r));
+async function reload(){const r=await api('adminList');if(r.ok){P=r.products||[];CATS=r.cats||CATS;CATOBJ=r.categories||CATOBJ}render()}
+async function quick(p,patch){
   $('#gerr').textContent='';
-  const r=await api('adminSave',{product:Object.assign({'كود':code},patch)});
+  const r=await api('adminSave',{product:Object.assign({'كود':p['كود'],row:p._row,expect:p['الاسم']},patch)});
   if(!r.ok){$('#gerr').textContent=MSG[r.error]||MSG.server;return}
-  Object.assign(find(code),patch);render();
+  await reload();
 }
 $('#list').addEventListener('click',async(e)=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.e)return openForm(find(b.dataset.e));
-  if(b.dataset.a){const p=find(b.dataset.a);return quick(p['كود'],{'متاح':no(p['متاح'])?'نعم':'لا'})}
-  if(b.dataset.h){const p=find(b.dataset.h);return quick(p['كود'],{'إخفاء':yes(p['إخفاء'])?'':'نعم'})}
+  if(b.dataset.a){const p=find(b.dataset.a);return quick(p,{'متاح':no(p['متاح'])?'نعم':'لا'})}
+  if(b.dataset.h){const p=find(b.dataset.h);return quick(p,{'إخفاء':yes(p['إخفاء'])?'':'نعم'})}
   if(b.dataset.d){const p=find(b.dataset.d);if(!confirm('تحذفي «'+p['الاسم']+'» نهائي؟'))return;
-    const r=await api('adminDelete',{code:p['كود']});if(r.ok){P=P.filter((x)=>x!==p);render()}else $('#gerr').textContent=MSG[r.error]||MSG.server}
+    const r=await api('adminDelete',{row:p._row,expect:p['الاسم'],code:p['كود']});if(r.ok)await reload();else $('#gerr').textContent=MSG[r.error]||MSG.server}
 });
 
 /* ---- form ---- */
@@ -254,13 +255,13 @@ $('#save').addEventListener('click',async()=>{
     i.url=r.url;delete i.pending;urls.push(r.url);
   }
   btn.textContent='بيحفظ…';
-  const product={'كود':editing?editing['كود']:'','الاسم':name,'القسم':$('#fCat').value,'السعر':price,'السعر قبل الخصم':old,'الصورة':urls[0]||'','صور إضافية':urls.slice(1).join('، '),'الوصف':$('#fDesc').value.trim(),'الاختيارات':optStr(),'شارة':$('#fBadge').value.trim(),
+  const product={'كود':editing?editing['كود']:'',row:editing?editing._row:undefined,expect:editing?editing['الاسم']:undefined,'الاسم':name,'القسم':$('#fCat').value,'السعر':price,'السعر قبل الخصم':old,'الصورة':urls[0]||'','صور إضافية':urls.slice(1).join('، '),'الوصف':$('#fDesc').value.trim(),'الاختيارات':optStr(),'شارة':$('#fBadge').value.trim(),
     'متاح':$('#fAvail').checked?'نعم':'لا','مميز':$('#fFeat').checked?'نعم':'','توصيل مجاني':$('#fFree').checked?'نعم':'','إخفاء':$('#fHide').checked?'نعم':''};
   const r=await api('adminSave',{product});
   btn.disabled=false;btn.textContent='حفظ';
   if(!r.ok){err.textContent=MSG[r.error]||MSG.server;return}
-  if(editing)Object.assign(editing,product);else P.push(Object.assign({},product,{'كود':r.code}));
-  $('#dlg').close();render();
+  await reload();
+  $('#dlg').close();
 });
 document.getElementById('dlg').addEventListener('click',(e)=>{if(e.target===e.currentTarget)e.currentTarget.close()});
 
