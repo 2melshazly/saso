@@ -16,7 +16,10 @@
     key: '<svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4.5"/><path d="m11.2 11.8 8.3-8.3M16.5 6.5l2.5 2.5M14 9l2 2"/></svg>',
     ring: '<svg viewBox="0 0 24 24"><circle cx="12" cy="15" r="6"/><path d="m9.5 6 2.5 3 2.5-3-1.2-2.5h-2.6z"/></svg>',
     makeup: '<svg viewBox="0 0 24 24"><path d="M8 21h5v-9H8zM9 12V7l3-3v8"/><rect x="15.5" y="13" width="4" height="8" rx="1"/><path d="M16.5 13v-2.5h2V13"/></svg>',
-    bag: '<svg viewBox="0 0 24 24"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>'
+    bag: '<svg viewBox="0 0 24 24"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>',
+    heart: '<svg viewBox="0 0 24 24"><path d="M12 21s-7-4.4-9.3-9A5.3 5.3 0 0 1 12 6a5.3 5.3 0 0 1 9.3 6c-2.3 4.6-9.3 9-9.3 9z"/></svg>',
+    star: '<svg viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>',
+    sparkle: '<svg viewBox="0 0 24 24"><path d="M12 3c.6 4.5 2.5 6.4 7 7-4.5.6-6.4 2.5-7 7-.6-4.5-2.5-6.4-7-7 4.5-.6 6.4-2.5 7-7zM19 16c.2 1.6.9 2.3 2.5 2.5-1.6.2-2.3.9-2.5 2.5-.2-1.6-.9-2.3-2.5-2.5 1.6-.2 2.3-.9 2.5-2.5z"/></svg>'
   };
   const BRAND_CATS = [
     { name: 'جرابات', icon: 'phone', alias: ['جرابات موبايل', 'جراب'] },
@@ -30,10 +33,15 @@
   ];
   const normCat = (c) => {
     const t = String(c || '').trim();
+    if (S.categories.some((x) => x.name === t)) return t;
     const hit = BRAND_CATS.find((b) => b.name === t || b.alias.includes(t));
     return hit ? hit.name : t || 'أخرى';
   };
-  const catIcon = (c) => ICONS[(BRAND_CATS.find((b) => b.name === c) || {}).icon || 'bag'];
+  const catIcon = (c) => {
+    const sc = S.categories.find((x) => x.name === c);
+    const key = sc && ICONS[sc.icon] ? sc.icon : ((BRAND_CATS.find((b) => b.name === c) || {}).icon || 'bag');
+    return ICONS[key] || ICONS.bag;
+  };
 
   /* ---------- helpers ---------- */
   const num = (v) => {
@@ -65,7 +73,7 @@
   }
 
   /* ---------- state ---------- */
-  const S = { products: [], areas: [], settings: {}, demo: !C.API_URL, cat: 'all', q: '', sort: 'default', cart: [] };
+  const S = { products: [], categories: [], areas: [], settings: {}, demo: !C.API_URL, cat: 'all', q: '', sort: 'default', cart: [] };
   const CART_KEY = 'saso-cart-v1';
   try { S.cart = JSON.parse(localStorage.getItem(CART_KEY) || '[]'); } catch (e) { S.cart = []; }
   const saveCart = () => { try { localStorage.setItem(CART_KEY, JSON.stringify(S.cart)); } catch (e) {} };
@@ -108,6 +116,7 @@
       $('#status').textContent = 'مقدرناش نحمّل المنتجات دلوقتي. اتأكدي من النت وجربي تاني، أو كلمينا واتساب.';
       return;
     }
+    S.categories = (raw.categories || []).map((c) => ({ name: String(c.name || '').trim(), icon: String(c.icon || '').trim() })).filter((c) => c.name);
     S.products = (raw.products || []).map(toProduct).filter((p) => p.name && p.price > 0 && !p.hidden);
     S.settings = {};
     (raw.settings || []).forEach((r) => { const k = pick(r, ['الإعداد', 'الاعداد', 'key']); if (k) S.settings[k] = pick(r, ['القيمة', 'value']); });
@@ -133,6 +142,9 @@
   function applySettings() {
     const a = setting('شريط الإعلان', '');
     const bar = $('#announce'); bar.textContent = a; bar.hidden = !a;
+    const ht = setting('عنوان الواجهة', ''), hl = setting('نص الواجهة', '');
+    if (ht) { const h1 = $('.hero-text h1'); h1.textContent = ''; ht.split(/\n|\|/).map((x) => x.trim()).filter(Boolean).forEach((t, i) => { if (i) h1.append(document.createElement('br')); h1.append(t); }); }
+    if (hl) $('.hero-text .lead').textContent = hl;
     const display = setting('رقم الواتساب', C.PHONE_DISPLAY || '');
     $('#phoneBig').textContent = display;
     $('#waFloat').href = 'https://wa.me/' + waNumber();
@@ -161,7 +173,8 @@
   /* ---------- rendering ---------- */
   const catsInUse = () => {
     const used = new Set(S.products.map((p) => p.cat));
-    const list = BRAND_CATS.map((b) => b.name).filter((n) => used.has(n));
+    const base = S.categories.length ? S.categories.map((c) => c.name) : BRAND_CATS.map((b) => b.name);
+    const list = base.filter((n) => used.has(n));
     used.forEach((n) => { if (!list.includes(n)) list.push(n); });
     return list;
   };
@@ -358,6 +371,7 @@
       if (saved.area && !sel.value && S.areas.some((a) => a.area === saved.area)) sel.value = saved.area;
     } catch (e) {}
     $('#coError').textContent = '';
+    renderCoAcct();
     renderSummary();
     $('#checkout').showModal();
   }
@@ -403,7 +417,7 @@
       f.elements[bad[0]].focus(); return;
     }
     const payload = { name: v('name'), phone: v('phone'), area: v('area'), address: v('address'), notes: v('notes'),
-      pay: (f.querySelector('input[name=pay]:checked') || {}).value || '',
+      pay: (f.querySelector('input[name=pay]:checked') || {}).value || '', token: A.token || '',
       items: S.cart.map((l) => ({ id: l.id, name: l.name, opts: optText(l.opts), qty: l.qty })) };
     try { localStorage.setItem('saso-customer', JSON.stringify({ name: payload.name, phone: payload.phone, area: payload.area, address: payload.address })); } catch (e2) {}
 
@@ -460,6 +474,79 @@
   $('#sort').addEventListener('change', (e) => { S.sort = e.target.value; renderGrid(); });
   $('#year').textContent = new Date().getFullYear();
   $('#waFloat').href = 'https://wa.me/' + waNumber();
+
+  /* ---------- customer account (name + phone + password) ---------- */
+  const AK = 'saso-session', A = { token: '', name: '', phone: '' };
+  try { Object.assign(A, JSON.parse(localStorage.getItem(AK) || '{}')); } catch (e) {}
+  const saveA = () => { try { if (A.token) localStorage.setItem(AK, JSON.stringify(A)); else localStorage.removeItem(AK); } catch (e) {} };
+  const AERR = { name: 'اكتبي اسمك.', phone: 'رقم الموبايل مش صحيح (مثلاً 01012345678).', pw_short: 'كلمة السر لازم تكون 6 حروف أو أرقام على الأقل.', consent: 'لازم توافقي على التواصل عشان نعمل الحساب.',
+    exists: 'الرقم ده عنده حساب بالفعل. سجلي دخول.', auth: 'الرقم أو كلمة السر غلط.', locked: 'محاولات كتير غلط. جربي بعد 15 دقيقة.', server: 'حصلت مشكلة. جربي تاني.' };
+  const post = async (body) => {
+    try { const r = await fetch(C.API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body), redirect: 'follow' }); return await r.json(); }
+    catch (e) { return { ok: false, error: 'server' }; }
+  };
+  const syncAcct = () => { $('#openAcct').hidden = !C.API_URL; $('#acctDot').hidden = !A.token; };
+  let acMode = 'login';
+
+  function renderAcct() {
+    const b = $('#acBody');
+    if (A.token) {
+      b.innerHTML = '<h2 id="acTitle">أهلاً ' + esc(A.name) + '</h2><p class="hint" dir="ltr" style="text-align:start">' + esc(A.phone) + '</p>' +
+        '<h3 class="ac-h">طلباتي</h3><div class="ac-orders" id="acOrders"><p class="hint">بيحمّل…</p></div>' +
+        '<details class="ac-pw"><summary>تغيير كلمة السر</summary><form class="ac-form" id="acPw" novalidate>' +
+        '<label>كلمة السر الحالية<input type="password" name="old" autocomplete="current-password"></label>' +
+        '<label>كلمة السر الجديدة<input type="password" name="new" autocomplete="new-password"></label>' +
+        '<button class="btn block" type="submit">حفظ</button></form></details>' +
+        '<p class="form-error" id="acErr" role="alert"></p><button class="btn ghost block" id="acOut" type="button">تسجيل خروج</button>';
+      loadMyOrders(); return;
+    }
+    const reg = acMode === 'register';
+    b.innerHTML = '<h2 id="acTitle">حسابي</h2><div class="ac-tabs"><button type="button" data-tab="login" aria-pressed="' + !reg + '">دخول</button><button type="button" data-tab="register" aria-pressed="' + reg + '">حساب جديد</button></div>' +
+      '<form class="ac-form" id="' + (reg ? 'acReg' : 'acLogin') + '" novalidate>' +
+      (reg ? '<label>الاسم<input name="name" autocomplete="name"></label>' : '') +
+      '<label>رقم الموبايل<input name="phone" inputmode="tel" dir="ltr" autocomplete="tel" placeholder="01xxxxxxxxx"></label>' +
+      '<label>كلمة السر' + (reg ? ' (6 على الأقل)' : '') + '<input type="password" name="password" autocomplete="' + (reg ? 'new-password' : 'current-password') + '"></label>' +
+      (reg ? '<label class="ck"><input type="checkbox" name="consent">بوافق إن Saso Store تتواصل معايا على رقمي بخصوص طلباتي وعروضها.</label>' : '') +
+      '<p class="form-error" id="acErr" role="alert"></p><button class="btn block" type="submit">' + (reg ? 'إنشاء الحساب' : 'دخول') + '</button></form>';
+  }
+  async function loadMyOrders() {
+    const box = $('#acOrders'); const r = await post({ action: 'myOrders', token: A.token });
+    if (!box) return;
+    if (!r.ok) { if (r.error === 'auth') { A.token = ''; saveA(); syncAcct(); renderAcct(); } else box.innerHTML = '<p class="hint">' + AERR.server + '</p>'; return; }
+    box.innerHTML = r.orders.length ? r.orders.map((o) => '<div class="ac-order"><div class="top"><span dir="ltr">' + esc(o.id) + '</span><span class="st">' + esc(o.status) + '</span></div><pre>' + esc(o.items) + '</pre><div>الإجمالي ' + money(Number(o.total) || 0) + ' · الباقي عند الاستلام ' + money(Number(o.remaining) || 0) + '</div></div>').join('')
+      : '<p class="hint">مفيش طلبات على حسابك لسه. الطلبات اللي بتعمليها وإنتي داخلة بحسابك بتظهر هنا.</p>';
+  }
+  function afterAuth(r) {
+    A.token = r.token; A.name = r.profile.name; A.phone = r.profile.phone; saveA(); syncAcct(); toast('أهلاً ' + A.name);
+    if ($('#checkout').open) { $('#acctModal').close(); renderCoAcct(); } else renderAcct();
+  }
+  function renderCoAcct() {
+    const n = $('#coAcct'); n.hidden = !C.API_URL; if (!C.API_URL) return;
+    if (A.token) {
+      n.innerHTML = 'داخلة بحساب <b>' + esc(A.name) + '</b> ✓';
+      $('#coForm [name=name]').value = A.name; $('#coForm [name=phone]').value = A.phone;
+    } else n.innerHTML = 'عندك حساب؟ <button type="button" data-open-acct>سجلي دخول</button> وبياناتك تتملى لوحدها وتتابعي طلباتك.';
+  }
+  const openAcct = (mode) => { if (mode) acMode = mode; renderAcct(); $('#acctModal').showModal(); };
+  $('#openAcct').addEventListener('click', () => openAcct());
+  document.addEventListener('click', (e) => { if (e.target.closest('[data-open-acct]')) openAcct('login'); });
+  $('#acBody').addEventListener('click', async (e) => {
+    const t = e.target.closest('[data-tab]'); if (t) { acMode = t.dataset.tab; renderAcct(); return; }
+    if (e.target.closest('#acOut')) { const tk = A.token; A.token = ''; A.name = ''; A.phone = ''; acMode = 'login'; saveA(); syncAcct(); post({ action: 'logout', token: tk }); renderAcct(); renderCoAcct(); toast('اتسجل خروجك'); }
+  });
+  $('#acBody').addEventListener('submit', async (e) => {
+    e.preventDefault(); const f = e.target, err = $('#acErr'), btn = f.querySelector('button[type=submit]'); err.textContent = '';
+    const val = (n) => (f.elements[n] ? f.elements[n].value : '');
+    btn.disabled = true;
+    let r;
+    if (f.id === 'acLogin') r = await post({ action: 'login', phone: val('phone').trim(), password: val('password') });
+    else if (f.id === 'acReg') r = await post({ action: 'register', name: val('name').trim(), phone: val('phone').trim(), password: val('password'), consent: f.elements.consent.checked });
+    else if (f.id === 'acPw') { r = await post({ action: 'changePassword', token: A.token, oldPassword: val('old'), newPassword: val('new') }); btn.disabled = false; if (r.ok) { f.reset(); toast('اتغيّرت كلمة السر'); } else err.textContent = AERR[r.error] || AERR.server; return; }
+    btn.disabled = false;
+    if (r && r.ok) afterAuth(r); else err.textContent = AERR[(r || {}).error] || AERR.server;
+  });
+  syncAcct();
+  if (A.token && C.API_URL) post({ action: 'me', token: A.token }).then((r) => { if (r.ok) { A.name = r.profile.name; A.phone = r.profile.phone; saveA(); } else if (r.error === 'auth') { A.token = ''; saveA(); } syncAcct(); });
 
   load();
 })();
