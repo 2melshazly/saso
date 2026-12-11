@@ -27,6 +27,7 @@ a{color:var(--pink)}
 .pre{white-space:pre-line;font-size:14px;background:var(--cream);border-radius:10px;padding:8px 10px}
 .tag.ok{background:#e3f4ea;color:var(--ok)}
 .sec{display:grid;gap:12px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}.seg button{font:inherit;font-weight:700;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:99px;padding:7px 14px;cursor:pointer}.seg button[aria-pressed=true]{background:var(--pink);border-color:var(--pink);color:#fff}
 .ar{display:grid;grid-template-columns:2fr 1fr auto;gap:6px;margin-bottom:6px}
 .note{color:var(--muted);font-size:13px;margin:0}
 .okmsg{color:var(--ok);font-size:14px;margin:0;min-height:1.2em}
@@ -85,7 +86,7 @@ dialog.f::backdrop{background:rgba(40,15,22,.5)}
   </form>
   <div id="main" hidden>
     <div class="top"><h1>إدارة المتجر</h1><span><a href="index.html" target="_blank">شوفي الموقع</a> · <a href="#" id="out">خروج</a></span></div>
-    <div class="tabs" id="tabs"><button data-t="products" aria-pressed="true">المنتجات</button><button data-t="orders" aria-pressed="false">الطلبات</button><button data-t="cats" aria-pressed="false">الأقسام</button><button data-t="areas" aria-pressed="false">المناطق والتوصيل</button><button data-t="settings" aria-pressed="false">الإعدادات</button></div>
+    <div class="tabs" id="tabs"><button data-t="products" aria-pressed="true">المنتجات</button><button data-t="orders" aria-pressed="false">الطلبات</button><button data-t="cats" aria-pressed="false">الأقسام</button><button data-t="cust" aria-pressed="false">العملاء</button><button data-t="areas" aria-pressed="false">المناطق والتوصيل</button><button data-t="settings" aria-pressed="false">الإعدادات</button></div>
     <p class="err" id="gerr"></p>
     <div id="pane-products" data-pane>
       <div class="bar"><input type="search" id="q" placeholder="دوري على منتج…"></div>
@@ -95,6 +96,14 @@ dialog.f::backdrop{background:rgba(40,15,22,.5)}
     <div id="pane-orders" data-pane hidden>
       <div class="bar"><select id="ofilter"></select></div>
       <div id="olist"></div>
+    </div>
+    <div id="pane-cust" data-pane hidden>
+      <p class="note">«حساب» = عميلة سجّلت ووافقت على التواصل. «ضيف» = رقم من طلب من غير حساب (تواصلي معاها بخصوص الطلب بس).</p>
+      <div class="bar" style="margin-top:10px"><input type="search" id="cq" placeholder="دوري بالاسم أو الرقم…"></div>
+      <div class="seg" id="cfilter" style="margin-bottom:10px"><button data-f="all" aria-pressed="true">الكل</button><button data-f="acc" aria-pressed="false">حسابات</button><button data-f="guest" aria-pressed="false">ضيوف</button></div>
+      <div class="row" style="margin-bottom:10px"><button class="btn ghost sm" type="button" id="cCopy">نسخ الأرقام</button><button class="btn ghost sm" type="button" id="cCsv">تحميل CSV</button></div>
+      <p class="okmsg" id="cmsg"></p>
+      <div id="culist"></div>
     </div>
     <div id="pane-cats" data-pane hidden>
       <p class="note">الأقسام اللي بتظهر في الموقع وفي نموذج المنتج. اتحكمي في الاسم والأيقونة والترتيب. لو غيرتي اسم قسم، منتجاته بتتنقل للاسم الجديد لوحدها. قسم عليه منتجات مينفعش يتحذف قبل ما تنقلي منتجاته.</p>
@@ -271,7 +280,7 @@ $('#tabs').addEventListener('click',(e)=>{const b=e.target.closest('button');if(
   document.querySelectorAll('#tabs button').forEach((x)=>x.setAttribute('aria-pressed',String(x===b)));
   document.querySelectorAll('[data-pane]').forEach((p)=>p.hidden=p.id!=='pane-'+b.dataset.t);
   $('#gerr').textContent='';
-  if(b.dataset.t==='orders')loadOrders();if(b.dataset.t==='cats')drawCats();if(b.dataset.t==='areas'&&!loaded.areas)loadAreas();if(b.dataset.t==='settings'&&!loaded.settings)loadSettings();
+  if(b.dataset.t==='orders')loadOrders();if(b.dataset.t==='cust')loadCust();if(b.dataset.t==='cats')drawCats();if(b.dataset.t==='areas'&&!loaded.areas)loadAreas();if(b.dataset.t==='settings'&&!loaded.settings)loadSettings();
 });
 const fail=(el,r)=>{el.textContent=MSG[r.error]||MSG.server};
 
@@ -308,6 +317,37 @@ $('#olist').addEventListener('change',async(e)=>{
   const r=await api('adminOrderUpdate',body);
   if(!r.ok)fail($('#gerr'),r);
   await loadOrders();
+});
+
+/* ---- customers ---- */
+let CU=[],cf='all';
+async function loadCust(){const r=await api('adminCustomers');if(!r.ok)return fail($('#gerr'),r);CU=r.customers||[];drawCust()}
+const custList=()=>{const q=$('#cq').value.trim().toLowerCase();return CU.filter((c)=>(cf==='all'||(cf==='acc')===c.account)&&(!q||(c.name+' '+c.phone).toLowerCase().includes(q)))};
+function drawCust(){
+  const l=custList();
+  $('#culist').innerHTML=l.length?l.map((c)=>'<div class="card"><div class="kv"><h3>'+esc(c.name||'—')+'</h3><span class="tag'+(c.account?' ok':'')+'">'+(c.account?'حساب':'ضيف')+'</span></div>'+
+    '<div class="kv"><span>الموبايل</span><span dir="ltr"><a href="tel:'+esc(c.phone)+'">'+esc(c.phone)+'</a> · <a target="_blank" rel="noopener" href="https://wa.me/2'+esc(c.phone)+'">واتساب</a></span></div>'+
+    '<div class="kv"><span>الطلبات</span><span>'+c.orders+' طلب · '+Math.round(c.total)+' ج.م'+(c.lastOrder?' · آخر طلب '+esc(c.lastOrder):'')+'</span></div>'+
+    (c.account?'<div class="kv"><span>سجّلت</span><span>'+esc(c.registered)+'</span></div><input data-cn="'+esc(c.phone)+'" value="'+esc(c.note)+'" placeholder="ملاحظة عن العميلة (بتتحفظ تلقائي)" maxlength="300"><div class="row"><button class="btn ghost sm" data-cr="'+esc(c.phone)+'" type="button">كلمة سر مؤقتة</button><button class="btn ghost sm" data-cx="'+esc(c.phone)+'" type="button">حذف الحساب</button></div>':'')+'</div>').join(''):'<p class="note">مفيش عملاء هنا.</p>';
+  $('#cmsg').textContent=l.length+' من '+CU.length;
+}
+$('#cq').addEventListener('input',drawCust);
+$('#cfilter').addEventListener('click',(e)=>{const b=e.target.closest('button');if(!b)return;cf=b.dataset.f;document.querySelectorAll('#cfilter button').forEach((x)=>x.setAttribute('aria-pressed',String(x===b)));drawCust()});
+$('#culist').addEventListener('change',async(e)=>{const t=e.target;if(t.dataset.cn==null)return;const r=await api('adminCustomerNote',{phone:t.dataset.cn,note:t.value});$('#cmsg').textContent=r.ok?'اتحفظت الملاحظة.':(MSG[r.error]||MSG.server);if(r.ok)CU.find((c)=>c.phone===t.dataset.cn).note=t.value});
+$('#culist').addEventListener('click',async(e)=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.cr){const c=CU.find((x)=>x.phone===b.dataset.cr);if(!confirm('تعملي كلمة سر مؤقتة لـ '+c.name+'؟ كلمة سرها القديمة هتتلغي.'))return;
+    const r=await api('adminCustomerReset',{phone:c.phone});if(!r.ok)return fail($('#gerr'),r);
+    prompt('كلمة السر المؤقتة (ابعتيها لها على واتساب وقوليلها تغيّرها):',r.temp)}
+  if(b.dataset.cx){const c=CU.find((x)=>x.phone===b.dataset.cx);if(!confirm('تحذفي حساب '+c.name+'؟ طلباتها هتفضل محفوظة.'))return;
+    const r=await api('adminCustomerDelete',{phone:c.phone});if(r.ok)loadCust();else fail($('#gerr'),r)}
+});
+$('#cCopy').addEventListener('click',async()=>{const t=custList().map((c)=>c.phone).join('\n');try{await navigator.clipboard.writeText(t);$('#cmsg').textContent='اتنسخ '+custList().length+' رقم.'}catch(e){prompt('انسخي الأرقام:',t)}});
+$('#cCsv').addEventListener('click',()=>{
+  const q=(v)=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+  const rows=[['الاسم','الموبايل','النوع','عدد الطلبات','إجمالي الطلبات','آخر طلب','ملاحظات']].concat(custList().map((c)=>[c.name,'="'+c.phone+'"',c.account?'حساب':'ضيف',c.orders,Math.round(c.total),c.lastOrder||'',c.note||'']));
+  const csv='\ufeff'+rows.map((r)=>r.map((v,i)=>i===1&&String(v).startsWith('="')?v:q(v)).join(',')).join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='saso-customers.csv';document.body.appendChild(a);a.click();a.remove();
 });
 
 /* ---- categories ---- */
