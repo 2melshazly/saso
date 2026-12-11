@@ -25,9 +25,17 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=El+Messiri:wght@500;600;700&family=Tajawal:wght@400;500;700&display=swap">
+  <style id="vars">:root{--pink:#8E3F4F; --pink-dk:#6F2E3C; --pink-2:#C9808D; --blush:#F6E4E1; --blush-2:#EDCFCB; --gold:#B98B4E; --cream:#FBF6F3; --card:#FFFFFF; --ink:#3E2228; --muted:#7A5F63; --line:#EBD9D5; --ok:#2E7D57; --bad:#B3261E; --f-head:'El Messiri','Tajawal',sans-serif; --f-body:'Tajawal','Segoe UI',Tahoma,sans-serif; --f-brand:'Cinzel',Georgia,serif; --r:18px; --shadow:0 10px 30px -18px rgba(90,30,45,.45); color-scheme: light;}</style>
   <link rel="stylesheet" href="css/style.css">
   <style>.splash-bar{left:0;right:0;margin:0 auto;translate:none}</style>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Store", "name": "Saso Store", "url": "https://saso-fashion.vercel.app/", "image": "https://saso-fashion.vercel.app/images/og.png", "telephone": "+201289651443", "areaServed": "الإسكندرية، مصر", "sameAs": ["https://www.facebook.com/share/18xBFmEG2Q/", "https://www.instagram.com/sasostore99189"]}</script>
+  <style id="install-ui">
+    .install-bar{position:fixed;z-index:60;bottom:max(12px,env(safe-area-inset-bottom));left:80px;right:12px;display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:10px 12px;box-shadow:0 14px 34px -14px rgba(90,30,45,.5);font-size:14px}
+    .install-bar[hidden]{display:none}
+    .install-bar span{flex:1;font-weight:700;line-height:1.35}
+    .install-bar .btn{padding:8px 16px;min-height:0}
+    .install-bar .x{border:0;background:none;font-size:24px;line-height:1;color:var(--muted);cursor:pointer;padding:0 4px}
+  </style>
 </head>
 <body>
 <script>try{if(sessionStorage.getItem("saso-splash")||matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("no-splash")}catch(e){}</script>
@@ -54,6 +62,10 @@
         <a href="#faq">إزاي بتطلبي</a>
         <a href="#contact">تواصلي معانا</a>
       </nav>
+      <button class="cart-btn" id="openAcct" type="button" aria-label="حسابي" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>
+        <span class="acct-dot" id="acctDot" hidden></span>
+      </button>
       <button class="cart-btn" id="openCart" type="button" aria-label="السلة">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
         <span class="cart-count" id="cartCount">0</span>
@@ -189,6 +201,7 @@
     <button class="close" type="button" data-close aria-label="إغلاق">×</button>
     <form class="co" id="coForm" novalidate>
       <h2 id="coTitle">بيانات التوصيل</h2>
+      <p class="acct-note" id="coAcct" hidden></p>
       <div class="co-grid">
         <label for="coName">الاسم<input id="coName" name="name" required autocomplete="name"></label>
         <label for="coPhone">رقم الموبايل<input id="coPhone" name="phone" required inputmode="tel" autocomplete="tel" dir="ltr" placeholder="01xxxxxxxxx"></label>
@@ -204,6 +217,12 @@
       <button class="btn block" type="submit" id="coSubmit">تأكيد الطلب</button>
       <p class="hint" id="coHint"></p>
     </form>
+  </dialog>
+
+  <!-- Customer account -->
+  <dialog class="modal small" id="acctModal" aria-labelledby="acTitle">
+    <button class="close" type="button" data-close aria-label="إغلاق">×</button>
+    <div class="co" id="acBody"></div>
   </dialog>
 
   <!-- Order done -->
@@ -234,6 +253,26 @@
     function go(){var w=Math.max(0,3000-(Date.now()-t0));setTimeout(hide,w)}
     if(document.readyState==='complete')go();else addEventListener('load',go);
     setTimeout(hide,6000);
+  })();
+  </script>
+  <div class="install-bar" id="installBar" hidden>
+    <span id="installTxt">ثبّتي تطبيق Saso على موبايلك</span>
+    <button class="btn" type="button" id="installBtn">تثبيت</button>
+    <button class="x" type="button" id="installX" aria-label="إغلاق">×</button>
+  </div>
+  <script>
+  (function(){
+    if ('serviceWorker' in navigator) window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
+    var bar=document.getElementById('installBar'), btn=document.getElementById('installBtn'), txt=document.getElementById('installTxt'), dp=null;
+    var standalone=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+    var dismissed=false; try{ dismissed=localStorage.getItem('saso-install-x')==='1'; }catch(e){}
+    var ios=/iphone|ipad|ipod/i.test(navigator.userAgent)&&!window.MSStream;
+    function show(){ if(!standalone&&!dismissed) bar.hidden=false; }
+    window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); dp=e; show(); });
+    window.addEventListener('appinstalled', function(){ bar.hidden=true; });
+    if(ios&&!standalone){ txt.textContent='لتثبيت التطبيق: دوسي زرار المشاركة ثم «إضافة إلى الشاشة الرئيسية»'; btn.hidden=true; setTimeout(show,2500); }
+    btn.addEventListener('click', function(){ if(!dp) return; dp.prompt(); dp.userChoice.finally(function(){ dp=null; bar.hidden=true; }); });
+    document.getElementById('installX').addEventListener('click', function(){ bar.hidden=true; try{ localStorage.setItem('saso-install-x','1'); }catch(e){} });
   })();
   </script>
 </body>
