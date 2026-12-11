@@ -1,4 +1,4 @@
-/* Saso Store - brand tokens from the wink logo: deep rose, blush, gold crown */
+here/* Saso Store - brand tokens from the wink logo: deep rose, blush, gold crown */
 :root{
   --pink:#8E3F4F; --pink-dk:#6F2E3C; --pink-2:#C9808D; --blush:#F6E4E1; --blush-2:#EDCFCB;
   --gold:#B98B4E; --cream:#FBF6F3; --card:#FFFFFF; --ink:#3E2228; --muted:#7A5F63; --line:#EBD9D5;
@@ -272,3 +272,24 @@ body.splashing{overflow:hidden}
 .faq summary::after{content:"+";color:var(--pink);font-size:20px;line-height:1}
 .faq details[open] summary::after{content:"\2212"}
 .faq p{margin:0 0 14px;color:var(--muted);white-space:pre-line}
+
+/* customer account */
+.acct-dot{position:absolute;top:6px;inset-inline-start:6px;width:11px;height:11px;border-radius:50%;background:#2E7D57;border:2px solid #fff}
+.acct-note{margin:0 0 4px;padding:9px 12px;border-radius:12px;background:var(--blush);color:var(--pink-dk);font-size:14px}
+.acct-note button{border:0;background:none;color:var(--pink);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer;padding:0}
+.ac-tabs{display:flex;gap:6px;margin:6px 0 14px}
+.ac-tabs button{flex:1;font:inherit;font-weight:700;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:99px;padding:9px;cursor:pointer}
+.ac-tabs button[aria-pressed=true]{background:var(--pink);border-color:var(--pink);color:#fff}
+.ac-form{display:grid;gap:12px}
+.ac-form label{display:grid;gap:4px;font-weight:700;font-size:14px}
+.ac-form input:not([type=checkbox]){font:inherit;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);width:100%}
+.ac-form .ck{display:flex;gap:8px;align-items:flex-start;font-weight:500;font-size:13px;color:var(--muted)}
+.ac-form .ck input{margin-top:4px}
+.ac-h{font-size:17px;margin:16px 0 8px}
+.ac-orders{display:grid;gap:10px;max-height:46vh;overflow:auto}
+.ac-order{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:#fff;display:grid;gap:4px;font-size:14px}
+.ac-order .top{display:flex;justify-content:space-between;gap:8px;font-weight:700}
+.ac-order .st{background:var(--blush);color:var(--pink-dk);border-radius:99px;padding:0 10px;font-size:12px;font-weight:700}
+.ac-order pre{white-space:pre-line;font:inherit;margin:0;color:var(--muted)}
+.ac-pw{margin:14px 0 10px}.ac-pw summary{cursor:pointer;font-weight:700;color:var(--pink)}
+.ac-pw .ac-form{margin-top:10px}
