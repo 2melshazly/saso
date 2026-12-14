@@ -1,4 +1,4 @@
-here/* Saso Store - brand tokens from the wink logo: deep rose, blush, gold crown */
+/* Saso Store - brand tokens from the wink logo: deep rose, blush, gold crown */
 :root{
   --pink:#8E3F4F; --pink-dk:#6F2E3C; --pink-2:#C9808D; --blush:#F6E4E1; --blush-2:#EDCFCB;
   --gold:#B98B4E; --cream:#FBF6F3; --card:#FFFFFF; --ink:#3E2228; --muted:#7A5F63; --line:#EBD9D5;
@@ -130,20 +130,21 @@ dialog::backdrop{background:rgba(45,18,25,.45);backdrop-filter:blur(2px)}
 .modal.small{width:min(420px,calc(100vw - 24px))}
 .close{position:absolute;top:10px;left:10px;width:44px;height:44px;border-radius:50%;border:0;background:var(--blush);color:var(--pink);font-size:26px;line-height:1;cursor:pointer;z-index:2}
 .drawer-head .close{position:static}
-.pm{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.pm{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0}
+.pm>*{min-width:0}
 .pm-media{background:var(--blush);display:flex;flex-direction:column}
 .pm-main{aspect-ratio:4/5;position:relative}
 .pm-main img{width:100%;height:100%;object-fit:cover}
-.pm-thumbs{display:flex;gap:8px;padding:10px;overflow-x:auto}
+.pm-thumbs{display:flex;gap:8px;padding:10px;overflow-x:auto;max-width:100%;scrollbar-width:thin;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
 .pm-thumbs button{width:64px;height:64px;border-radius:10px;overflow:hidden;border:2px solid transparent;padding:0;cursor:pointer;flex-shrink:0;background:#fff}
 .pm-thumbs button[aria-pressed=true]{border-color:var(--pink)}
 .pm-thumbs img{width:100%;height:100%;object-fit:cover}
 .pm-info{padding:28px 26px;display:flex;flex-direction:column;gap:14px}
-.pm-info h2{font-size:26px;padding-left:40px}
+.pm-info h2{font-size:26px;padding-left:40px;overflow-wrap:anywhere}
 .pm-info .price .now{font-size:26px}
 .pm-info .price .was{font-size:17px}
 .save{font-size:14px;font-weight:700;color:var(--ok)}
-.pm-desc{margin:0;color:var(--muted);white-space:pre-line}
+.pm-desc{margin:0;color:var(--muted);white-space:pre-line;overflow-wrap:anywhere}
 .opt{display:flex;flex-direction:column;gap:8px}
 .opt b{font-size:15px}
 .opt-vals{display:flex;gap:8px;flex-wrap:wrap}
@@ -210,7 +211,7 @@ dialog::backdrop{background:rgba(45,18,25,.45);backdrop-filter:blur(2px)}
   .hero-art{order:-1}
   .hero-circle{width:min(240px,64vw);padding:18px}
   .hero{padding-block:32px 40px}
-  .pm{grid-template-columns:1fr}
+  .pm{grid-template-columns:minmax(0,1fr)}
   .co-grid{grid-template-columns:1fr}
 }
 @media (max-width:620px){
